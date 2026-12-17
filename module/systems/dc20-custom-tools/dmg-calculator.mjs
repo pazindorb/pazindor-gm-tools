@@ -95,10 +95,11 @@ export class DamageCalculator extends BaseDialog {
     const dataset = target.dataset;
     const tokenId = dataset.tokenId;
     
+    const source = this.calculationType === "fall" ? "Falling Damage" : "Collision Damage";
     const wrapper = this.tokens[tokenId];
     const damage = {
       value: wrapper.damage,
-      source: game.i18n.localize(`dc20rpg.dialog.dmgCalculator.${this.calculationType}`)
+      source: source
     };
     const actor = wrapper.token.actor;
     DC20.DC20Target.quickApplyDamageFor(actor, damage);
