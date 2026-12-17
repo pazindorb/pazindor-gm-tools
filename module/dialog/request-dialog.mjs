@@ -334,7 +334,7 @@ class RequestDialog extends BaseDialog {
   async onRollListened(message) {
     if (!this.details.listening) return;
 
-    const actor = message.speakerActor;
+    const actor = PGT.extractActorFromMessage(message);
     const roll = PGT.extractRollFromMessage(message);
     if (roll?._total == null || !actor) return;
 

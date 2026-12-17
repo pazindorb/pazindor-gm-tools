@@ -14,6 +14,7 @@ import { openProgressTracker } from "./dialog/progress-tracker.mjs";
 import { dc20Config, dc20Keybindings } from "./systems/dc20.mjs";
 import { drawSteelConfig } from "./systems/draw-steel.mjs";
 import { daggerheartConfig } from "./systems/daggerhart.mjs";
+import { nimbleConfig } from "./systems/nimble.mjs";
 
 Hooks.once("init", async function() {
   registerModuleSettings();
@@ -35,7 +36,8 @@ Hooks.once("init", async function() {
     pcActorTypes: ["character"],
     systemId: null,
     customTools: [],
-    extractRollFromMessage: (message) => message.rolls[0]
+    extractRollFromMessage: (message) => message.rolls[0],
+    extractActorFromMessage: (message) => message.speakerActor
   }
   switch (game.system.id) {
     case "dc20rpg": dc20Keybindings(); break;
@@ -52,6 +54,7 @@ Hooks.once("ready", async function() {
     case "dc20rpg": dc20Config(); break;
     case "draw-steel": drawSteelConfig(); break;
     case "daggerheart": daggerheartConfig(); break;
+    case "nimble": nimbleConfig(); break;
   }
   // Refresh controls
   ui.controls.render({reset:true});

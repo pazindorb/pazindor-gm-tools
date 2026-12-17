@@ -197,8 +197,16 @@ export class AdventurersRegister extends BaseDialog {
     this.render();
   }
 
-  _onRemoveGroup(event, target) {
-    const index = this.groups.findIndex(group => group.name === this.selectedGroup);
+  async _onRemoveGroup(event, target) {
+    const groupName = this.selectedGroup;
+    if (!groupName) return;
+
+    const confirmed = await PDE.InputDialog.confirm(
+      game.i18n.format("PGT.ADVENTURERS.REMOVE_GROUP_CONFIRM", {group: groupName})
+    );
+    if (!confirmed) return;
+
+    const index = this.groups.findIndex(group => group.name === groupName);
     if (index !== -1) this.groups.splice(index, 1);
     this.selectedGroup = "";
     this.render();
