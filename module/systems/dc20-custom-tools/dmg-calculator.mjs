@@ -19,12 +19,8 @@ export class DamageCalculator extends BaseDialog {
           token: token,
           shareDamage: false,
           uncontrolled: false,
-          outcome: null,
-          rollDC: 10,
-          result: null,
           damage: null,
           damageTitle: null,
-          awaiting: false
         }
       });
     this.tokens = tokens;
@@ -44,7 +40,6 @@ export class DamageCalculator extends BaseDialog {
     initialized.position.width = 500;
 
     initialized.actions.apply = this._onApply;
-    initialized.actions.askForRoll = this._onRoll;
     initialized.actions.refresh = this._onRefresh;
     return initialized;
   }
@@ -52,8 +47,7 @@ export class DamageCalculator extends BaseDialog {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
 
-    const dmgType = this.calculationType === "fall" ? "true" : "bludgeoning";
-    await this._calculate(dmgType, this.calculationType === "fall");
+    await this._calculate(this.calculationType === "fall");
     context.tokens = this.tokens;
     
     context.calculationType = this.calculationType;
@@ -64,50 +58,36 @@ export class DamageCalculator extends BaseDialog {
     if (this.calculationType) context.showConfig = true;
 
     context.distance = this.distance;
-    context.dmgType = dmgType;
+    context.dmgType = "bludgeoning";
     context.hasTokens = Object.keys(this.tokens).length > 0;
     
     return context;
   }
 
-  async _calculate(dmgType, fall) {
+  async _calculate(fall) {
     for (const wrapper of Object.values(this.tokens)) {
-      wrapper.rollDC = 10 + this.distance + (wrapper.uncontrolled ? 5 : 0);
+      const system = wrapper.token.actor.system;
+      let damageValue = this.distance;
 
-      const system = wrapper.token.actor.system
-      let fallKey = system.jump.key || "agi";
-      if (fallKey === "flat") fallKey = "agi";
-      const attribute = fallKey === "prime" ? system.details.prime : Math.max(system.attributes[fallKey].value, 0);
+       // The creature can reduce this damage by its Agility
+      if (fall) {
+        let fallReductionKey = "agi";
+        const reduction = Math.max(system.attributes[fallReductionKey].value, 0);
+        if (!wrapper.uncontrolled) damageValue -= reduction;
+      }
 
-      let dmg = this.distance;
-      if (fall && !wrapper.uncontrolled && attribute >= dmg) dmg = 0;
-      if (wrapper.outcome === "success") dmg = Math.max(dmg - attribute, 0);
-      if (wrapper.shareDamage) dmg = Math.ceil(dmg/2);
+      if (wrapper.shareDamage) {
+        damageValue = Math.ceil(damageValue/2);
+      }
 
-      const dmgWrapper = { value: dmg, source: "", type: dmgType };
+      const source = fall ? "Falling Damage" : "Collision Damage";
+      const dmgWrapper = { value: damageValue, source: source, type: "bludgeoning" };
       const target = DC20.DC20Target.fromToken(wrapper.token);
       target.addDamageRoll(dmgWrapper);
       await target.calculateDamage({});
       wrapper.damage = target.calculated.damage[0]?.clear?.value;
-      wrapper.damageTitle = `Apply ${wrapper.damage} ${game.i18n.localize(`dc20rpg.reductions.${dmgType}`)} Damage`;
+      wrapper.damageTitle = `Apply ${wrapper.damage} Bludgeoning Damage`;
     }
-  }
-
-  async _onRoll(event, target) {
-    event.preventDefault();
-    const dataset = target.dataset;
-    const tokenId = dataset.tokenId;
-    const wrapper = this.tokens[tokenId];
-    wrapper.awaiting = true;
-    this.render();
-
-    const actor = wrapper.token.actor;
-    actor.roll("acr", "check", { sendToActorOwners: true }).then(result => {
-        wrapper.result = result._total;
-        if (wrapper.rollDC <= wrapper.result) wrapper.outcome = "success";
-        else wrapper.outcome = "fail";
-        this.render();
-      })
   }
 
   async _onApply(event, target) {

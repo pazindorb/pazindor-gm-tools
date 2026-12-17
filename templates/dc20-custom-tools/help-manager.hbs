@@ -9,6 +9,13 @@
   </div>
 
   <div class="form-group">
+    <label>{{localize 'dc20rpg.dialog.help.check'}}</label>
+    <select data-cType="string" data-path="selected">
+      {{selectOptions helpChecks selected=selected blank=""}}
+    </select>
+  </div>
+
+  <div class="form-group">
     <label>{{localize 'dc20rpg.dialog.help.duration'}}</label>
     <select data-cType="string" data-path="duration">
       {{selectOptions durations selected=duration blank=""}}
@@ -17,6 +24,6 @@
 
   <footer class="form-footer margin-top-5">
     <button data-action="apply"><i class="fa-solid fa-dice-d8"></i>{{localize "dc20rpg.dialog.help.apply"}}</button>
-    <button data-action="close">{{localize "dc20rpg.dialog.display.close"}}</button>
+    <button data-action="close">{{localize "dc20rpg.dialog.help.close"}}</button>
   </footer>
 </form>

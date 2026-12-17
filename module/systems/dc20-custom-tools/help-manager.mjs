@@ -7,6 +7,7 @@ class HelpManager extends BaseDialog {
     canvas.tokens.activate();
     this.dice = "";
     this.duration = "";
+    this.selected = "";
   }
 
   /** @override */
@@ -30,12 +31,20 @@ class HelpManager extends BaseDialog {
 
     context.dices = {
       8: "d8", 6: "d6", 4: "d4", 10: "d10", 12: "d12",
-      [-8]: "-d8", [-6]: "-d6", [-4]: "-d4", [-10]: "-d10", [-12]: "-d12",
     }
     context.durations = CONFIG.DC20RPG.DROPDOWN_DATA.helpDiceDuration;
     context.dice = this.dice;
     context.duration = this.duration;
+    context.selected = this.selected;
+    context.helpChecks = this.#addSaves({...CONFIG.DC20RPG.ROLL_KEYS.allChecks});
     return context;
+  }
+
+  #addSaves(options) {
+    for (const [key, label] of Object.entries(CONFIG.DC20RPG.ROLL_KEYS.saveTypes)) {
+      options[`${key}#save`] = label;
+    }
+    return options;
   }
 
   async _onApply(event, target) {
@@ -45,8 +54,23 @@ class HelpManager extends BaseDialog {
     for (const token of tokens) {
       const actor = token.actor;
       if (!actor) continue;
+      const [check, save] = this.selected.split("#");
       const value = parseInt(this.dice);
-      actor.help.prepare({diceValue: Math.abs(value), subtract: value < 0, duration: this.duration});
+      const duration = this.duration;
+
+      const helpData = {
+        dice: Math.abs(value), 
+        duration: duration,
+        check: check,
+        save: !!save,
+        helper: {
+          name: game.i18n.localize("dc20rpg.dialog.help.title"),
+          uuid: "roll-manager",
+        },
+        ignoreDiceLimit: true,
+        ignoreOnePerSourceLimit: true
+      }
+      actor.help.prepare(helpData);
     }
   }
 }

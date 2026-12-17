@@ -299,9 +299,6 @@ function adventurersRegisterConfig() {
           {id: "health", icon: "fa-solid fa-heart", label: "dc20rpg.resources.health", type: "current-max", pathCurrent: "system.resources.health.current", pathMax: "system.resources.health.max", editable: "numeric"},
           {id: "pd", icon: "fa-solid fa-shield", label: "dc20rpg.defence.precision", type: "value", path: "system.defences.precision.normal"},
           {id: "ad", icon: "fa-solid fa-globe", label: "dc20rpg.defence.area", type: "value", path: "system.defences.area.normal"},
-          {id: "pdr", icon: "fa-solid fa-axe-battle", label: "dc20rpg.damageReduction.pdr", type: "value", path: "system.damageReduction.pdr.active"},
-          {id: "edr", icon: "fa-solid fa-fire-flame-curved", label: "dc20rpg.damageReduction.edr", type: "value", path: "system.damageReduction.edr.active"},
-          {id: "mdr", icon: "fa-solid fa-brain", label: "dc20rpg.damageReduction.mdr", type: "value", path: "system.damageReduction.mdr.active"},
           {id: "attack", icon: "fa-regular fa-dice-d20", label: "PGT.ADVENTURERS.COMBAT.DC20.ATTACK_MOD", type: "value", path: "system.attackMod.value.martial"},
           {id: "saveDC", icon: "fa-solid fa-share", label: "PGT.ADVENTURERS.COMBAT.DC20.SAVE_DC", type: "value", path: "system.saveDC.value.spell"},
         ]

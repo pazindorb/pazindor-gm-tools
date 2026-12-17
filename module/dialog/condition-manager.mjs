@@ -89,12 +89,12 @@ class ConditionManagerDialog extends BaseDialog {
         });
         response.then(result => {
           const roll = result.payload;
-          if (!!!roll._total || roll._total < this.rollBefore.dc) PGT.applyCondition(actor, statusId, extraValues);
+          if (!!!roll?._total || roll._total < this.rollBefore.dc) PGT.applyCondition(actor, statusId, extraValues);
         })
       }
       else {
         const roll = await PGT.onRollRequest(actor, this.rollBefore.key);
-        if (!!!roll._total || roll._total < this.rollBefore.dc) PGT.applyCondition(actor, statusId, extraValues);
+        if (!!!roll?._total || roll._total < this.rollBefore.dc) PGT.applyCondition(actor, statusId, extraValues);
       }
     }
   }
